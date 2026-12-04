@@ -1,0 +1,194 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{brazil.ldf}{\usepackage[brazil]{babel}}{\usepackage{babel}\babelprovide[main,import]{portuguese}}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,booktabs,tabularx,enumitem,xcolor,hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlength{\emergencystretch}{3em}
+\setlength{\parskip}{0.4em}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{leftmargin=*,nosep}
+\newcommand{\pergunta}[1]{\subsection*{#1}}
+\title{Resumo para a apresentação e defesa\\\large Laboratório educativo de GAN condicional --- Sprint 3}
+\author{Allan Vitor Piran Lemes \and Guilherme Rodrigues dos Santos}
+\date{17 de novembro de 2026}
+\begin{document}
+\maketitle
+
+\textbf{Referência dos números:} leitura dos arquivos locais em 17/11/2026, às 20h05, horário de São Paulo. A fila de treinamento ainda estava ativa. Os números abaixo são um retrato dessa conferência, não uma previsão do estado final. Este documento é um apoio à apresentação; o relatório acadêmico da sprint está em \path{Sprint3.tex}.
+
+\section{O que dizer em um minuto}
+Desenvolvemos um laboratório educativo que mostra como uma GAN condicional aprende a gerar pequenas imagens de roupas. Usamos Fashion-MNIST, com dez categorias, e treinamos duas redes: o gerador recebe ruído e categoria; o discriminador recebe imagem e categoria. Registramos modelos, perdas e imagens a cada época para acompanhar a evolução. Os notebooks permitem estudar e executar o treinamento. A interface utiliza os modelos já salvos para gerar por classe, comparar épocas e consultar os materiais. Para apresentar, selecionamos visualmente a execução com lote 64 na época 100. A escolha não equivale a uma avaliação quantitativa de qualidade.
+
+\section{Números essenciais}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Item} & \textbf{Valor / interpretação} \\
+\midrule
+Imagem & $28\times28$, um canal, 784 intensidades de cinza \\
+Categorias & 10 classes de roupas, calçados e acessórios \\
+Base oficial & 60.000 imagens de treino e 10.000 de teste \\
+Divisão local & 50.000 treino, 10.000 validação e 10.000 teste \\
+Balanceamento & 5.000 exemplos por classe no treino; 1.000 na validação \\
+Entrada aleatória & 100 valores de uma distribuição normal padrão \\
+Condição em G & Embedding de 10 valores por classe; 110 canais na entrada combinada \\
+Condição em D & Embedding de 784 valores por classe, remodelado para $1\times28\times28$ \\
+Parâmetros de G & 822.500 parâmetros treináveis \\
+Parâmetros de D & 147.488 parâmetros treináveis \\
+Total das redes & 969.988 parâmetros treináveis; buffers de BatchNorm não entram nessa conta \\
+Otimizadores & Adam separado para cada rede; $\beta_1=0{,}5$, $\beta_2=0{,}999$ \\
+Perda & \texttt{BCEWithLogitsLoss}; D retorna logits, sem Sigmoid explícita \\
+Modelo apresentado & \path{noturna_lote64}, época 100, taxa $0{,}0002$, semente 42 \\
+\bottomrule
+\end{tabularx}
+
+\section{Quanto tempo levou para treinar?}
+\textbf{Resposta curta:} o modelo apresentado levou aproximadamente \textbf{3h20min de laço de treinamento} para completar 100 épocas. A média registrada foi de cerca de \textbf{120 segundos por época}. A execução base levou aproximadamente 3h28min para as mesmas 100 épocas.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Execução} & \textbf{Lote} & \textbf{Taxa} & \textbf{Épocas} & \textbf{s/época} & \textbf{Tempo acumulado} \\
+\midrule
+Base & 128 & 0,0002 & 100 & 124,80 & 3h28min00s \\
+Lote 64 & 64 & 0,0002 & 100 & 120,11 & 3h20min11s \\
+Lote 256 & 256 & 0,0002 & 60 & 120,72 & 2h00min43s \\
+Taxa 0,0001 & 128 & 0,0001 & 100 & 128,40 & 3h34min00s \\
+Taxa 0,0004 & 128 & 0,0004 & 69 & 123,88 & 2h22min27s \\
+Semente 123 & 128 & 0,0002 & 60 & 118,75 & 1h58min45s \\
+\bottomrule
+\end{tabular}
+\caption{Tempos somados dos CSV; médias calculadas sobre as épocas concluídas. Todas as execuções usam semente 42, exceto a variante 123.}
+\end{table}
+
+As seis execuções somam \textbf{489 épocas completas} e aproximadamente \textbf{16h44min de processamento registrado}. Esse total reúne a primeira campanha e a retomada, não inclui as execuções antigas e não representa horas de trabalho humano.
+
+O cronômetro começa antes de percorrer os lotes e termina antes de salvar os arquivos da época. Portanto, exclui carregamento inicial dos dados, preparação das redes, gravação dos checkpoints e renderização dos painéis. Também não inclui o trabalho perdido em épocas interrompidas. O tempo de relógio entre iniciar e terminar toda a fila é maior e pode incluir pausas.
+
+\pergunta{Foi usada GPU?}
+Nesta máquina, CUDA estava indisponível e os treinamentos usaram CPU. O processador identificado é um Intel Core i5-8265U, com quatro núcleos físicos e oito processadores lógicos. O código configura \texttt{torch.set\_num\_threads(2)}. Os notebooks detectam CUDA automaticamente, mas sua presença no nome da versão do PyTorch não significa que uma GPU foi utilizada. O backend da interface executa inferência em CPU.
+
+\pergunta{Por que lote 64 não levou o dobro do tempo do lote 128?}
+Um lote menor aumenta o número de atualizações, mas reduz o trabalho de cada lote. Os tempos também dependem da carga da máquina e das etapas em que cada execução foi realizada. Estes registros não são um benchmark controlado de desempenho; não permitem concluir que lote 64 seja sempre mais rápido.
+
+\section{Como o treinamento funciona?}
+\pergunta{O que é uma época? E um lote?}
+Uma época percorre as 50.000 imagens de treino. Um lote é o grupo processado em uma atualização. O carregador embaralha a ordem dos dados. O último lote menor é mantido:
+\[
+\text{lotes por época}=\left\lceil\frac{50.000}{\text{tamanho do lote}}\right\rceil.
+\]
+Com lotes 64, 128 e 256, são respectivamente 782, 391 e 196 lotes por época. O último lote contém 16, 80 e 80 imagens, respectivamente. O modelo apresentado fez \textbf{78.200 atualizações de G e 78.200 de D} em 100 épocas. A configuração base fez 39.100 de cada rede. Assim, comparar na mesma época iguala as passagens pelos dados, mas não o número de atualizações.
+
+Em 100 épocas, são cinco milhões de apresentações de imagens reais ao treinamento. Continuam sendo 50.000 imagens distintas, vistas repetidamente; não são cinco milhões de exemplos diferentes.
+
+\pergunta{Qual é a sequência em cada lote?}
+\begin{enumerate}[leftmargin=*]
+\item Obter imagens reais e seus rótulos; amostrar ruído normal.
+\item Gerar imagens a partir do ruído e das mesmas classes do lote.
+\item Atualizar D usando pares reais e pares gerados.
+\item Congelar os parâmetros de D e atualizar G para que suas imagens recebam avaliação de real pelo discriminador.
+\item Liberar novamente os parâmetros de D para o próximo lote.
+\end{enumerate}
+Ao final da época, salvar estado completo, gerador, amostras, painel, perdas médias e duração. O painel da época 0 registra a rede antes de qualquer atualização.
+
+\pergunta{Quais são as perdas?}
+Usando $\ell$ para a perda binária sobre logits:
+\[
+L_D=\ell(D(x,y),1)+\ell(D(G(z,y),y),0),\qquad
+L_G=\ell(D(G(z,y),y),1).
+\]
+$x$ é a imagem real, $y$ é a classe e $z$ é o ruído. O alvo de G é ``real'', para orientar o gerador a produzir saídas que D aceite. O histórico calcula médias ponderadas pela quantidade de imagens, considerando corretamente o último lote menor. A perda de D é a soma de dois termos; a de G possui um termo. Não é adequado comparar diretamente suas magnitudes como se medissem a mesma coisa.
+
+\pergunta{Isso é aprendizado supervisionado?}
+É um modelo generativo treinado de forma adversarial e condicionado por rótulos. Os rótulos informam a categoria; D também recebe alvos real/gerado definidos pelo próprio procedimento. Não estamos treinando um classificador de dez classes: D avalia real versus gerado para uma imagem acompanhada da condição.
+
+\section{Particularidades do código que vale conhecer}
+\pergunta{Como a categoria entra nas redes?}
+G aprende uma tabela de embeddings com formato $10\times10$, concatena o vetor da classe ao ruído e usa convoluções transpostas para produzir a imagem. As dimensões espaciais passam de $1\times1$ para $7\times7$, $14\times14$ e $28\times28$. D aprende outra tabela, com formato $10\times784$, converte a condição em mapa espacial e concatena esse mapa à imagem. Suas convoluções reduzem a resolução até um logit por exemplo.
+
+G utiliza BatchNorm, ReLU e Tanh na saída. D utiliza LeakyReLU, BatchNorm na camada intermediária e uma saída sem Sigmoid explícita. Os embeddings são aprendidos; a classe não é um filtro aplicado depois da geração.
+
+\pergunta{Por que normalizar para $[-1,1]$?}
+As imagens reais são convertidas para esse intervalo para corresponder à saída Tanh do gerador. Para exibir, usamos $(x+1)/2$, voltando a $[0,1]$. Os painéis mantêm os mesmos limites de cinza entre épocas.
+
+\pergunta{Para que servem detach, eval e inference\_mode?}
+\begin{itemize}
+\item \texttt{detach()} impede que a atualização de D altere G por meio das imagens geradas.
+\item \texttt{requires\_grad\_(False)} congela os parâmetros de D durante a atualização de G, preservando o caminho do gradiente até G.
+\item \texttt{eval()} coloca o gerador em avaliação, usando as estatísticas acumuladas de BatchNorm.
+\item \texttt{inference\_mode()} ou \texttt{no\_grad()} evita construir o grafo de gradientes durante a geração e a exportação.
+\end{itemize}
+Uma sutileza: congelar parâmetros não equivale a chamar \texttt{eval()}. No laço atual, D permanece em modo de treino durante a atualização de G; seus buffers de BatchNorm ainda podem ser atualizados, embora seus parâmetros não recebam gradientes nessa etapa.
+
+\pergunta{O que a semente controla?}
+No treinamento, controla inicialização, ruídos, embaralhamento e divisão dos dados. Na interface, a semente controla apenas o ruído da geração; o usuário escolhe a classe separadamente. Repetir modelo, classe, quantidade, semente e ambiente permite repetir a saída.
+
+\textbf{Detalhe importante da variante 123:} o notebook usa \texttt{random\_state=SEMENTE} na divisão estratificada. Portanto, ao trocar 42 por 123, também mudam quais imagens pertencem ao treino e à validação, mantendo as quantidades por classe. Não se deve apresentar esse experimento como uma mudança apenas na inicialização dos pesos. Para isolar esse efeito em trabalhos futuros, seria necessário separar a semente da divisão da semente do treinamento.
+
+\pergunta{Por que as primeiras imagens eram cinzas?}
+Os primeiros testes usaram somente 200 imagens e duas ou três épocas. Com lote 128, duas épocas representam apenas quatro atualizações de cada rede. As saídas estavam concentradas perto do cinza médio. O fluxo funcionava, mas o treinamento era insuficiente para gerar formas reconhecíveis.
+
+\pergunta{Como sabemos que houve evolução?}
+Mantemos os mesmos ruídos e classes e comparamos imagens de épocas diferentes da mesma execução. O painel completo usa três exemplos por classe; o notebook 03 compara um exemplo por classe nas épocas inicial, intermediária e final. Isso permite observar mudanças visuais sem confundi-las com a troca de entrada.
+
+\section{Modelos salvos, retomada e interface}
+\pergunta{Precisa treinar toda vez que abrir a interface?}
+Não. O treinamento ocorre previamente. A interface React chama uma API Flask, que carrega o gerador correspondente à execução e à época escolhidas. Para gerar, basta o gerador salvo e suas configurações; não é preciso carregar D nem acessar imagens de treino. A base real é usada separadamente pelo explorador de dados.
+
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Arquivo} & \textbf{Finalidade} \\
+\midrule
+\path{ultimo.pt} & Retomar G e D com otimizadores, época, histórico, ruídos fixos e estados aleatórios. \\
+\path{gerador_NNN.pt} & Gerar imagens usando os pesos de uma época específica. \\
+\path{amostras_NNN.pt} & Consultar as saídas para entradas fixas naquela época. \\
+\path{historico.csv} & Perdas médias e duração de cada época concluída. \\
+\path{configuracao.json} & Identificar arquitetura, lote, taxa, semente e quantidade de dados. \\
+\path{epoca_NNN.png} & Painel visual exportado. \\
+\bottomrule
+\end{tabularx}
+
+\pergunta{Pode continuar depois de interromper?}
+Sim: manter a configuração e o nome, usar \texttt{RETOMAR=True} e definir o total desejado em \texttt{EPOCAS}. A época incompleta é refeita. O salvamento usa um arquivo temporário seguido de substituição para cada checkpoint; isso não constitui uma transação única de todos os artefatos. Uma interrupção entre gravações pode deixar um painel ausente.
+
+\pergunta{O que o laboratório permite mostrar?}
+Exemplos reais, arquitetura, configuração de cada experimento, perdas, duração, evolução por época, geração por categoria e semente, comparação entre classes, checkpoints e galeria. Também oferece leitura da apostila e dos documentos com busca e índice. O HTML do leitor não reproduz necessariamente toda a diagramação do PDF LaTeX.
+
+\section{Como responder sobre qualidade e limitações}
+\pergunta{Qual modelo ficou melhor?}
+Para a apresentação, selecionamos visualmente \path{noturna_lote64}, época 100, pelos contornos de várias categorias nos painéis inspecionados. Isso não estabelece o melhor modelo em termos estatísticos. Não medimos FID, diversidade, memorização ou fidelidade à classe com um avaliador independente.
+
+\pergunta{Qual foi a acurácia?}
+Não calculamos acurácia. Este projeto gera imagens e acompanha perdas adversariais e evolução visual. Uma perda 0,8 não significa 80\% de acerto. Na execução apresentada, as últimas perdas foram aproximadamente $L_G=1{,}1972$ e $L_D=1{,}1181$; esses números não são notas de qualidade.
+
+\pergunta{Mais épocas e menor perda sempre melhoram a imagem?}
+Não. O jogo adversarial pode oscilar, perder diversidade ou produzir artefatos. As imagens precisam ser examinadas com suas condições e origem identificadas. Uma imagem convincente isolada não comprova generalização.
+
+\pergunta{Foi usada validação para escolher a melhor época?}
+Não. Validação e teste foram separados, mas não participam de uma avaliação quantitativa ou seleção automática do checkpoint neste código. A escolha para apresentação foi visual. Essa distinção deve ser explícita.
+
+\pergunta{Os experimentos são perfeitamente comparáveis?}
+Não em todos os aspectos. A arquitetura é a mesma e alteramos lote, taxa ou semente. Porém, os totais de épocas disponíveis ainda diferem; o tamanho do lote muda o número de atualizações; e a semente 123 também muda a divisão dos dados. Para uma comparação mais controlada, usar épocas equivalentes, dividir os dados com uma semente fixa separada e repetir cada configuração com várias sementes.
+
+\pergunta{O que os testes comprovam?}
+Os 13 testes Python e quatro testes de navegador aprovados durante a integração verificaram funcionamento: formatos, repetição por semente, influência da condição, compatibilidade dos modelos, leitura de documentos e navegação. Os três notebooks também foram executados. Isso não comprova qualidade visual nem eficácia pedagógica da apostila.
+
+\pergunta{Qual é a contribuição do projeto?}
+Integrar treinamento condicional, registros de evolução, modelos reutilizáveis e uma interface educativa local. O foco é tornar o processo observável e compreensível em um trabalho de graduação, com código e evidências organizados. Não propomos uma nova arquitetura de pesquisa nem um produto de geração de imagens de alta resolução.
+
+\section{Roteiro rápido da demonstração}
+\begin{enumerate}[leftmargin=*]
+\item Mostrar o notebook 01: classes, exemplos reais e divisão dos dados.
+\item Explicar no notebook 02 as entradas de G e D e apresentar a curva de perdas.
+\item Mostrar no notebook 03 a evolução das épocas 0, 50 e 100 de \path{noturna_lote64}.
+\item Na interface, selecionar essa execução e a época 100; gerar uma categoria.
+\item Repetir a semente para mostrar reprodutibilidade e trocar a classe para mostrar condicionamento.
+\item Encerrar indicando as limitações visuais e a ausência de métrica quantitativa de qualidade.
+\end{enumerate}
+
+\section{De onde vieram estas informações?}
+Tempos e perdas foram calculados diretamente de \path{artefatos/cgan/noturna_*/historico.csv}; configurações vieram dos arquivos JSON. Os parâmetros foram contados nas classes de \path{backend/modelos.py}. O procedimento foi conferido nos três notebooks e na cópia usada pela fila, em \path{artefatos/campanha_20261116/notebook_treinamento.ipynb}. O uso dos modelos foi conferido em \path{backend/api.py} e \path{backend/servicos.py}. Nenhum número de qualidade ou de horas pessoais foi inferido desses tempos de processamento.
+\end{document}

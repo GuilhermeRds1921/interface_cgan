@@ -1,0 +1,15 @@
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+data/
+checkpoints/
+artefatos/cgan/
+
+# Exportações locais e cópias de trabalho. As evidências selecionadas são versionadas.
+artefatos/*
+!artefatos/amostras_classes_reais.png

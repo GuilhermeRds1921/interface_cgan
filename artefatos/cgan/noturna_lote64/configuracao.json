@@ -1,0 +1,8 @@
+{
+  "arquitetura": "cgan_conv_v1",
+  "semente": 42,
+  "batch_size": 64,
+  "teste_rapido": false,
+  "imagens_treino": 50000,
+  "lr": 0.0002
+}
