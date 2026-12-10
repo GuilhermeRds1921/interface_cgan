@@ -3,6 +3,8 @@
 Laboratório independente, com os requisitos de [lab.md](lab.md). Dados, notebooks, documentação e pesos são lidos desta pasta; o repositório `gan-fashion-mnist` não precisa estar ao lado.
 Frontend: React + TypeScript + Tailwind. Backend: Flask + PyTorch, com inferência em CPU.
 
+Para acompanhar o projeto desde a primeira GAN até a demonstração da época 100, consulte a [documentação final do projeto](https://github.com/GuilhermeRds1921/gan-fashion-mnist#readme). O [relatório acadêmico acumulado](docs/Sprint4.tex) reúne as quatro sprints.
+
 ## Instalar e executar
 
 Na pasta `interface_cgan`, com Python 3.11+ e Node.js 20+:
@@ -41,7 +43,7 @@ python -m pip install -r requirements-notebooks.txt
 python -m jupyter lab notebooks
 ```
 
-Execute os notebooks 01, 02 e 03 em ordem. O padrão `verificacao_cgan_local` usa 200 imagens e duas épocas para verificar funcionamento. Depois da primeira execução, escolha um nome novo ou configure a retomada antes de executar o notebook 02 novamente. Para treino completo, use `TESTE_RAPIDO=False`, escolha um novo nome e defina o número de épocas. No notebook 03, informe o mesmo nome. Veja o [guia dos notebooks](notebooks/README.md).
+Execute os notebooks 01, 02 e 03 em ordem para acompanhar dados, treinamento e geração. A configuração de apresentação do notebook 02 carrega `noturna_lote64` com `RETOMAR=True`, lote 64 e total de 100 épocas já concluídas. O notebook 03 abre a mesma execução. Para iniciar um experimento, escolha um nome novo e use `RETOMAR=False`. O modo `TESTE_RAPIDO=True` usa 200 imagens. Em treinos curtos, pule a última célula ilustrativa do notebook 02 ou altere a referência fixa a `amostras_100.pt` e a legenda para a época atingida. No notebook 03, informe o nome escolhido.
 
 Os novos resultados são gravados em `artefatos/cgan/` e `checkpoints/cgan/` deste laboratório. Clique em **Atualizar artefatos** na interface para carregá-los. A geração usa classe, ruído e checkpoint; a comparação temporal mantém a classe e os ruídos fixos.
 
@@ -116,11 +118,9 @@ Opcionalmente, `CHROMIUM_PATH` aponta para um Chromium já instalado e `CGAN_TES
 
 ## Estado dos resultados
 
-As execuções disponíveis no desenvolvimento são testes curtos com 200 imagens. A interface as identifica como **TESTE CURTO**. Não se afirma que essas imagens comprovam qualidade aprendida. A geração por categoria é funcional, mas sua fidelidade visual depende do treinamento. Não houve treinamento adicional nesta implementação. Os checkpoints e históricos `verificacao_cgan_continua` e `verificacao_cgan_notebook` foram copiados do projeto de origem. Os arquivos de dados foram organizados em `data/FashionMNIST/raw/`. Os notebooks receberam ajustes de caminho e de nome padrão de execução, mantendo a arquitetura e o procedimento de treinamento.
+A campanha local comparou seis configurações condicionais sobre 50.000 imagens. Base, lote 64 e taxa 0,0001 completaram 100 épocas. A configuração com taxa 0,0004 chegou a 95, e as de lote 256 e semente 123 chegaram a 60. Os históricos registram perdas e duração de cada época. Os testes curtos com 200 imagens continuam identificados na interface como **TESTE CURTO**. [Registro da campanha](docs/treinamentos_noturnos.md)
 
-As figuras antigas em `artefatos/sprint2_*` e os relatórios `docs/Sprint*.tex` documentam as etapas anteriores, com uma GAN incondicional e a antiga interface Streamlit. São registros históricos; os comandos atuais estão neste README e na apostila. A interface atual utiliza exclusivamente pesos condicionais `cgan_conv_v1`.
-
-Ao transferir esta pasta para outra máquina, leve também `data/`, `checkpoints/` e `artefatos/cgan/`: eles ficam fora do Git. Se não levar a base, `python preparacao_dados.py` a baixa novamente. Sem os checkpoints, será necessário transferi-los ou gerar uma nova execução pelo notebook 02. Instale novamente as dependências Python e execute `npm --prefix frontend ci` e `npm --prefix frontend run build`. Não copie `.venv` nem `node_modules` entre máquinas.
+Para transferir uma execução própria, copie suas pastas correspondentes em `artefatos/cgan/` e `checkpoints/cgan/`. Recrie o ambiente Python e instale as dependências do frontend no destino.
 
 ## Demonstração incluída no repositório público
 

@@ -19,7 +19,7 @@
 \caption{#3}\end{figure}}
 \title{Como uma IA aprende a criar imagens?\\\large Apostila introdutória do Laboratório Educativo de IA Generativa com GANs}
 \author{Allan Vitor Piran Lemes\\Guilherme Rodrigues dos Santos\\\small Engenharia de Computação --- UTFPR, campus Pato Branco}
-\date{Versão de trabalho --- 15 de novembro de 2026}
+\date{Sprint 4 --- 4 de dezembro de 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -79,12 +79,12 @@ A Sprint 3 acrescentou abas à interface inicial para exemplos, comparação, ge
 
 \section{Observe a evolução sem misturar execuções}
 \subsection{Registros condicionais disponíveis}
-As execuções \path{verificacao_cgan_notebook} e \path{verificacao_cgan_continua} foram transferidas do projeto de origem com seus pesos, configurações, históricos e amostras. Ambas são testes curtos com 200 imagens e três épocas concluídas, além do registro inicial da época 0. Esses registros verificam o funcionamento do fluxo; não demonstram qualidade aprendida em um treinamento completo.
+Na demonstração, escolha a execução \path{noturna_lote64}. O gerador foi treinado por 100 épocas com 50.000 imagens e lotes de 64. Os painéis abaixo mostram três momentos desse mesmo treinamento.
 
 Na página Evolução, escolha uma execução e uma categoria. O controle temporal permite percorrer as épocas. O comparativo mostra início, momento intermediário e último registro. Cada linha dos painéis completos corresponde a uma classe e cada coluna conserva um ruído fixo. Isso permite observar alterações sem trocar a entrada entre épocas.
-\figura{cgan/verificacao_cgan_notebook/epoca_000.png}{0.52}{cGAN: época 0 da execução verificacao\_cgan\_notebook, antes do treino.}
-\figura{cgan/verificacao_cgan_notebook/epoca_001.png}{0.52}{Mesma execução e mesmas entradas: época 1 do teste curto com 200 imagens.}
-\figura{cgan/verificacao_cgan_notebook/epoca_003.png}{0.52}{Mesma execução: época 3. O teste curto não comprova fidelidade às categorias.}
+\figura{cgan/noturna_lote64/epoca_000.png}{0.52}{Época 0. Observe a textura antes do primeiro ajuste dos pesos.}
+\figura{cgan/noturna_lote64/epoca_050.png}{0.52}{Época 50. Compare os contornos de cada linha com os do painel inicial.}
+\figura{cgan/noturna_lote64/epoca_100.png}{0.52}{Época 100. Com as mesmas entradas, observe as diferenças entre calças, bolsas e botas.}
 
 As páginas Treinamento e Métricas apresentam a configuração, as perdas do gerador e do discriminador e a duração registrada por época. As perdas não são acurácia e não substituem a análise visual. Registre contornos, diversidade, repetição e confusões entre categorias, sem antecipar melhora quando ela não for observável.
 
@@ -132,12 +132,10 @@ Na cGAN, o gerador recebe ruído e classe; o discriminador recebe imagem e class
 
 Os painéis têm uma linha por classe e três colunas de ruídos fixos. Entre épocas, conservamos entradas e escala de cinza para observar a evolução. Registre quais contornos aparecem, quais categorias se confundem e se há diversidade dentro de cada classe. Não interprete perdas como porcentagens de acerto.
 
-O padrão do notebook é um teste curto com 200 imagens. Para uma experiência completa, configure 50.000 imagens usando \verb|TESTE_RAPIDO=False| e um novo nome. A validação e o teste oficial continuam reservados. As imagens de teste rápido não demonstram qualidade aprendida e não devem substituir os resultados de um treino completo na apostila.
+O notebook 02 da apresentação carrega a execução \path{noturna_lote64} com \verb|RETOMAR=True| e total de 100 épocas. Como a época 100 já foi salva, é possível examinar o histórico sem repetir o treino. No notebook 03, compare as épocas 0, 50 e 100 e gere exemplos por categoria.
 
-A interface atual usa a mesma arquitetura condicional dos notebooks. Após exportar uma execução, clique em Atualizar artefatos para carregá-la. Identifique os resultados por execução, época e modo de teste ou treino. A revisão autoral deve acrescentar as observações reais de um treinamento completo, sem antecipar resultados.
-
-\section{Revisão dos autores e próximos passos}
-Antes da entrega final, os autores devem conferir se os comandos funcionam, se as legendas identificam as execuções, se o texto corresponde ao comportamento da aplicação e se as limitações estão claras. Devem também acrescentar suas reflexões individuais e horas efetivas ao relatório. Os checkpoints condicionais transferidos são testes curtos até a época 3. Ainda é necessário executar e analisar um treinamento completo da cGAN para documentar resultados de aprendizado na entrega final.
+\section{Experiência final no laboratório}
+No Gerador condicional, escolha a época 100, a categoria Bota e a semente 123. Gere a grade e baixe o PNG. Repita com os mesmos parâmetros. Em seguida, abra Comparação de classes e mantenha a semente. Observe o que muda quando o ruído permanece igual e somente o rótulo varia. Registre a execução, a época e a semente junto à sua observação.
 
 \begin{thebibliography}{9}
 \bibitem{fashion} XIAO, Han; RASUL, Kashif; VOLLGRAF, Roland. \textbf{Fashion-MNIST: a Novel Image Dataset for Benchmarking Machine Learning Algorithms}. 2017. \url{https://github.com/zalandoresearch/fashion-mnist}.

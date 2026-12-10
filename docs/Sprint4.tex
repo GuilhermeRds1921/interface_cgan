@@ -1,0 +1,686 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\IfFileExists{brazil.ldf}{\usepackage[brazil]{babel}}{%
+  \usepackage{babel}\babelprovide[main,import]{portuguese}}
+\usepackage[margin=2.5cm,headheight=16.6pt]{geometry}
+\usepackage{array,tabularx,booktabs}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{docs/figuras/}{figuras/}{artefatos/}{../artefatos/}}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\definecolor{azulProfessor}{HTML}{184C78}
+\definecolor{cinzaTitulos}{HTML}{1E1E1E}
+\definecolor{cinzaCabecalho}{gray}{0.5}
+\titleformat{\section}{\Large\bfseries\color{azulProfessor}}{\thesection.}{0.6em}{}[\titlerule]
+\titleformat{\subsection}{\large\bfseries\raggedright\color{cinzaTitulos}}{\thesubsection.}{0.6em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\raggedright\color{cinzaTitulos}}{\thesubsubsection.}{0.6em}{}
+\titlespacing*{\section}{0pt}{3.5ex plus 1ex minus .2ex}{2.3ex plus .2ex}
+\titlespacing*{\subsection}{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+\titlespacing*{\subsubsection}{0pt}{2.5ex plus 1ex minus .2ex}{1.2ex plus .2ex}
+\setcounter{tocdepth}{2}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=azulProfessor,urlcolor=azulProfessor,citecolor=azulProfessor,linktoc=section,pdftitle={Laboratório Educativo de IA Generativa com GANs — Sprint 4},pdfauthor={Allan Vitor Piran Lemes e Guilherme Rodrigues dos Santos}}
+\urlstyle{same}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\parindent}{1.5em}
+\setlength{\parskip}{0pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.2}
+\setlist[itemize]{leftmargin=*,itemsep=5pt,topsep=6pt}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{cinzaCabecalho}Oficina de Projetos em Ciência de Dados e IA}
+\fancyhead[R]{\small\color{cinzaCabecalho}Relatório Final -- UTFPR}
+\fancyfoot[L]{\small\color{cinzaCabecalho}Documento de Ciência de Dados \& IA}
+\fancyfoot[R]{\small Página \thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+\begin{document}
+\renewcommand{\contentsname}{Sumário}
+\renewcommand{\refname}{Referências}
+
+\begin{titlepage}
+\thispagestyle{fancy}
+\centering
+\vspace*{0.7cm}
+{\Large\bfseries UNIVERSIDADE TECNOLÓGICA FEDERAL DO PARANÁ\par}
+\vspace{0.15cm}
+{\large DEPARTAMENTO ACADÊMICO DE INFORMÁTICA\par}
+\vspace{0.1cm}
+{\small CAMPUS PATO BRANCO\par}
+\vspace{0.1cm}
+{\small OFICINA DE PROJETOS EM CIÊNCIA DE DADOS E IA\par}
+\vspace{1.6cm}
+\noindent\rule{\textwidth}{1pt}\par
+\vspace{0.2cm}
+{\Huge\bfseries\color{azulProfessor}Laboratório Educativo de IA\par Generativa com GANs\par}
+\vspace{0.35cm}
+{\large\bfseries RELATÓRIO FINAL DE PROJETO\par}
+\vspace{0.25cm}
+{\small Desenvolvimento e resultados das Sprints 1 a 4\par}
+\vspace{0.45cm}
+\noindent\rule{\textwidth}{1pt}\par
+\vspace{1.2cm}
+{\renewcommand{\arraystretch}{1.05}
+\begin{tabular}{@{}ll@{}}
+\textbf{Equipe de Desenvolvimento:} & Allan Vitor Piran Lemes \\
+ & Guilherme Rodrigues dos Santos \\
+\textbf{Orientador / Prof.:} & Dr. Luiz Fernando Puttow Southier \\
+\textbf{Data de Atualização:} & 4 de dezembro de 2026 \\
+\textbf{Versão do Documento:} & 4.1 \\
+\end{tabular}\par}
+\end{titlepage}
+\setcounter{page}{2}
+\tableofcontents
+\clearpage
+
+\section{Introdução}
+O Laboratório Educativo de IA Generativa com GANs foi desenvolvido por Allan Vitor Piran Lemes e Guilherme Rodrigues dos Santos na disciplina Oficina de Projetos em Ciência de Dados e IA, da UTFPR. O projeto reúne uma GAN com Fashion-MNIST, aplicação local e materiais introdutórios, com linguagem acessível ao ensino médio e a leitores iniciantes.
+
+A proposta começou com uma pergunta que orientou a apostila: como mostrar que uma rede aprende com exemplos de roupas? A equipe primeiro separou as imagens reais, depois treinou uma rede que recebia apenas ruído e, na terceira sprint, acrescentou a classe da peça como entrada. A quarta sprint reuniu a explicação, os resultados de treinamento e a geração por classe em um percurso que o leitor pode repetir em seu computador.
+
+Este relatório acompanha as quatro sprints de 2 de outubro a 4 de dezembro de 2026. A Seção~\ref{sec:execucao} registra o que foi feito em cada etapa. A Seção~\ref{sec:resultados} apresenta as evidências correspondentes, desde a distribuição das classes até o download de uma imagem gerada pelo laboratório.
+
+\section{Objetivos do Projeto}
+\subsection{Objetivos}
+O objetivo geral é desenvolver material educativo introdutório sobre IA generativa utilizando uma GAN treinada com Fashion-MNIST e uma aplicação local de demonstração. A entrega inclui apostila com explicações acessíveis, exemplos visuais, orientações de uso e aprendizados documentados da equipe.
+\begin{itemize}
+\item Compreender o papel do gerador, do discriminador e dos dados.
+\item Preparar os dados e adaptar uma implementação introdutória.
+\item Treinar a GAN, salvar o modelo e registrar a evolução visual.
+\item Disponibilizar aplicação local para conhecer a base, comparar épocas e gerar imagens.
+\item Produzir apostila, roteiro de exploração autônoma e documentação acadêmica.
+\item Verificar funcionamento e coerência dos materiais, com revisão pelos autores.
+\end{itemize}
+A interface atual permite escolher execução, época, classe, semente e quantidade de imagens, além de baixar a grade gerada em PNG. O condicionamento ocorre por rótulo de categoria; não há interpretação de pedidos em texto livre. O treinamento é realizado previamente nos notebooks ou na fila de experimentos, enquanto a interface utiliza os modelos salvos.
+
+\subsection{Restrições Técnicas, Regulatórias e Éticas}
+O desenvolvimento utiliza computadores pessoais e ferramentas disponíveis gratuitamente, respeitando o tempo da disciplina e o caráter introdutório do trabalho. O planejamento prevê quatro sprints e uma etapa de consolidação final. A data de entrega final de 18/12/2026, indicada no planejamento, permanece sujeita à confirmação.
+
+Os treinamentos registrados foram realizados em CPU. A duração das execuções e o espaço disponível para os checkpoints limitam a quantidade de experimentos. O laboratório salva o progresso por época e organiza os resultados por configuração para permitir retomada e consulta posterior.
+
+As fontes de dados e de apoio à implementação são identificadas nas referências. As imagens produzidas são apresentadas como resultados de IA, com suas limitações. O teste oficial permanece fora do treinamento. A avaliação adotada é descritiva, apoiada no funcionamento da aplicação, nas imagens e na revisão dos materiais pelos autores; não foi estabelecida uma porcentagem de acerto para a GAN.
+
+A atividade educativa foi planejada para 20 a 30 minutos de exploração autônoma. O treinamento ocorre previamente em CPU. Para o encerramento técnico, a equipe verificou se o leitor conseguia abrir as figuras da apostila, escolher uma época com gerador disponível e exportar sua própria grade. O roteiro da Seção~\ref{sec:roteiro} reúne esses passos.
+
+\subsection{Avaliação e Acurácia das Estimativas (Planejado vs. Executado)}
+\label{sec:estimativas}
+A capacidade planejada foi de cinco horas semanais por integrante. As quatro sprints somam 90 horas-pessoa, seguidas de 20 horas para consolidar o relatório e preparar a apresentação. A taxa de R\$ 20,00 por hora foi usada no exercício de estimativa. O plano previa desembolso direto de R\$ 0,00 por utilizar os equipamentos disponíveis. Não houve levantamento de despesas efetivas.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lYrrl@{}}
+\toprule
+\textbf{Etapa} & \textbf{Período previsto} & \textbf{Horas-pessoa} & \textbf{Custo previsto} & \textbf{Horas informadas}\\
+\midrule
+Sprint 1 & 02/10 a 09/10 & 10 & R\$ 200,00 & 5 \\
+Sprint 2 & 09/10 a 30/10 & 30 & R\$ 600,00 & Sem registro \\
+Sprint 3 & 30/10 a 13/11 & 20 & R\$ 400,00 & Sem registro \\
+Sprint 4 & 13/11 a 04/12 & 30 & R\$ 600,00 & Sem registro \\
+Consolidação & 04/12 a 18/12 (previsto) & 20 & R\$ 400,00 & Sem registro \\
+\midrule
+\textbf{Total} & & \textbf{110} & \textbf{R\$ 2.200,00} & Total não apurado \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Na Sprint 1, foram previstas cinco horas para cada integrante. Allan registrou três e Guilherme registrou duas, equivalentes a R\$ 100,00 no exercício de cálculo. O plano acumulava 40 horas e R\$ 800,00 até o fim da Sprint 2. Na Sprint 3, os cartões SCRUM-11, 12, 13, 14 e 15 estimavam, respectivamente, 5, 4, 5, 3 e 3 horas, distribuídas em 10 horas para cada integrante. O cartão SCRUM-26 ficou sem estimativa. Na Sprint 4, foram reservadas três semanas, com 15 horas por integrante.
+
+O desvio de esforço é calculado por
+\[
+\frac{\text{horas realizadas}-\text{horas previstas}}{\text{horas previstas}}\times100.
+\]
+Na Sprint 1, o resultado foi $(5-10)/10\times100=-50\%$. O registro indica menos horas do que a capacidade planejada, mas não permite atribuir uma causa à diferença. O desvio das demais etapas e o acumulado dependem das horas efetivas dos integrantes. As durações medidas durante os treinamentos correspondem a tempo de máquina.
+
+\section{Gestão de Riscos do Projeto}
+
+Os registros a seguir acompanham os quatro riscos do planejamento desde a preparação dos dados até o teste da aplicação.
+
+\subsection*{R01 --- Dificuldade para compreender ou executar a GAN}
+
+\textbf{Previsão:} probabilidade alta e impacto alto. A prevenção consiste em estudar um exemplo introdutório em conjunto e testar cada etapa. A contingência é buscar apoio do professor e adotar uma implementação menor, preservando a geração básica.
+
+\textbf{Situação na Sprint 1:} o registro contempla a preparação dos dados, sem resultados de implementação ou treinamento da GAN. A ocorrência desse risco e a eficácia das ações relacionadas ao modelo ainda não podem ser avaliadas.
+
+\textbf{Situação até a Sprint 2:} a implementação executou um treinamento completo de uma época e gerou imagens com o modelo salvo. Foi necessário ajustar o uso dos dados para que o treinamento respeitasse a divisão preparada na Sprint 1. Os testes curtos ajudaram a verificar execução, salvamento e retomada. O registro não detalha dificuldades individuais de compreensão; portanto, não é possível avaliar esse aspecto separadamente.
+
+\textbf{Situação na Sprint 3:} o código foi organizado em três notebooks, com explicações sobre dados, condicionamento e atualização das redes. As execuções e os testes funcionais demonstram que o fluxo é executável. As reflexões individuais sobre os conceitos compreendidos ainda devem ser registradas; executar o código não comprova, por si só, domínio conceitual.
+
+\textbf{Encerramento na Sprint 4:} os três notebooks e a apostila apresentam o percurso dos dados à geração. A equipe verificou no navegador que o exemplo da apostila pode ser repetido com o gerador distribuído.
+
+\subsection*{R02 --- Treinamento demorado ou interrompido}
+
+\textbf{Previsão:} probabilidade média e impacto médio. Estão previstos um teste curto antes de execuções maiores e o salvamento do progresso. A contingência é retomar o modelo salvo ou avaliar outro ambiente gratuito disponível.
+
+\textbf{Situação na Sprint 1:} não há treinamento registrado nesta etapa. Ainda não existem informações sobre duração, interrupções ou necessidade de mudança de ambiente.
+
+\textbf{Situação até a Sprint 2:} a execução local de uma época terminou em 296,8 segundos, em CPU, sem interrupção registrada. O salvamento e a retomada foram verificados em testes curtos. Essa verificação não demonstra a duração ou a estabilidade de um treinamento completo de 15 épocas. A necessidade de outro ambiente ainda não foi estabelecida.
+
+\textbf{Situação na Sprint 3:} foram realizadas execuções prolongadas em CPU. A fila encerrou no horário programado em 16/11 e foi retomada posteriormente a partir das épocas completas. O salvamento por época preservou os resultados anteriores. O espaço livre também é acompanhado pela fila. Uma época interrompida precisa ser refeita.
+
+\textbf{Encerramento na Sprint 4:} a demonstração carregou os pesos da época 100 em CPU e gerou a grade diretamente. A interface oferece as épocas para as quais há gerador salvo.
+
+\subsection*{R03 --- Imagens pouco reconhecíveis}
+
+\textbf{Previsão:} probabilidade alta e impacto médio. A prevenção é conferir os dados e acompanhar as imagens desde os primeiros testes. A contingência é revisar a implementação, realizar ajustes simples e apresentar as limitações observadas.
+
+\textbf{Situação na Sprint 1:} foi relatada a exportação de um painel com imagens da base. Esse painel apoia o contato inicial com os dados, mas não permite avaliar a qualidade de imagens geradas, pois não há resultados da GAN nesta atualização.
+
+\textbf{Situação até a Sprint 2:} o risco se manifestou na análise visual relatada. Após uma época, surgiram contornos que lembram roupas e calçados, mas persistiram borramento, padrões quadriculados e amostras ambíguas. A visualização foi padronizada para permitir comparações entre épocas da execução local. As imagens ainda apresentam limitações de nitidez.
+
+\textbf{Situação na Sprint 3:} os testes de 200 imagens produziram saídas próximas ao cinza médio. O treinamento com 50.000 imagens permitiu observar contornos de diferentes categorias. Foram comparadas configurações de lote, taxa e semente. Persistem ambiguidades e artefatos; a seleção visual para apresentação não comprova qualidade quantitativa.
+
+\textbf{Encerramento na Sprint 4:} o leitor compara as épocas 0, 50 e 100 com a mesma classe e o mesmo ruído. O relatório conserva as observações de borramento, ambiguidade e repetição ao interpretar a figura.
+
+\subsection*{R04 --- Falta de tempo para concluir as atividades}
+
+\textbf{Previsão:} probabilidade média e impacto alto. A prevenção é acompanhar as tarefas no Jira e comparar o trabalho restante com a capacidade da sprint. A contingência é priorizar as funções básicas, a demonstração educativa e a documentação.
+
+\textbf{Situação na Sprint 1:} o quadro inicial do Jira e os prazos das quatro sprints foram organizados. As cinco horas informadas para o período cobrem apenas uma sprint. O registro do quadro, por si só, não permite avaliar a prevenção de atrasos. Não foi apresentado um registro específico de ocorrência desse risco.
+
+\textbf{Situação até a Sprint 2:} a equipe informou a inclusão das tarefas no backlog do Jira e o encerramento da sprint. A entrega técnica inicial foi alcançada. Permanecem sem registro as horas desta etapa. Não há informação suficiente para atribuir essas pendências à falta de tempo; elas deverão ser acompanhadas na continuidade do projeto.
+
+\textbf{Situação na Sprint 3:} o registro da equipe indicava prazo planejado de 13/11, mas há implementações e experimentos documentados entre 15 e 17/11. As evidências atuais não demonstram que todas as entregas estavam disponíveis no prazo original. Foram priorizados modelos utilizáveis, notebooks executados, interface e fluxogramas; a revisão final e o levantamento das horas permanecem pendentes.
+
+\textbf{Encerramento na Sprint 4:} a verificação de 4 de dezembro cobriu a leitura, a geração e o download. Os apontamentos de esforço e as reflexões individuais ainda dependem dos autores.
+
+\section{Execução por Sprints e Alocação de Recursos}
+\label{sec:execucao}
+Os períodos e pesos indicados em cada sprint correspondem ao planejamento da disciplina. Os pesos de 3\%, 5\%, 7\% e 10\% referem-se à avaliação das entregas. A etapa de relatório e apresentação tem peso previsto de 65\%. As contribuições descritas a seguir distinguem as atribuições do quadro de tarefas das atividades registradas pela equipe.
+
+\subsection{Metodologia técnica adotada}
+O trabalho combina estudo introdutório, implementação incremental, testes técnicos e análise visual descritiva. O Fashion-MNIST contém imagens de roupas e acessórios de $28\times28$ pixels em tons de cinza~\cite{fashionmnist}. A preparação separa as 60.000 imagens oficiais de treino em 50.000 para treino e 10.000 para validação, com estratificação e semente 42 como padrão. A variante com semente 123 também altera a divisão dos dados, além da inicialização e das sequências aleatórias. As 10.000 imagens oficiais de teste permanecem separadas. Os pixels são normalizados para $[-1,1]$; validação e teste não atualizam as redes.
+
+Na arquitetura condicional, o gerador concatena um vetor aleatório de dimensão 100 a uma representação aprendida da classe, com dimensão 10. O discriminador recebe a imagem e um mapa de classe de $28\times28$ pixels como segundo canal. O treinamento alterna atualizações com Adam, coeficientes 0,5 e 0,999, e \texttt{BCEWithLogitsLoss}. O discriminador retorna logits. Na atualização do gerador, os parâmetros do discriminador ficam congelados, mas seu sinal orienta o ajuste de G.
+
+As perdas não são porcentagens de acerto. A evolução é registrada com ruídos e classes fixos e escala de cinza constante. O checkpoint completo guarda redes, otimizadores, histórico e estados aleatórios ao final da época; o gerador também é exportado separadamente. Validação e teste permanecem reservados, sem cálculo de métrica quantitativa de qualidade nesses conjuntos nesta implementação.
+
+A verificação técnica combinou a leitura dos registros com a execução dos notebooks, da API e da interface. Na Sprint 4, a equipe conferiu as legendas e os arquivos da apostila e percorreu o exemplo de geração no navegador (Seção~\ref{sec:testes}). A avaliação da linguagem e as reflexões individuais integram a consolidação acadêmica.
+
+\subsection{Primeira Sprint: Organização, Jira e Contato com os Dados}
+\textbf{Período:} 02/10 a 09/10/2026. \textbf{Peso da entrega:} 3\%.
+
+O objetivo desta sprint foi estabelecer a organização inicial do trabalho, preparar o acesso à base Fashion-MNIST e relacionar a proposta técnica à linguagem acessível ao ensino médio. As atividades descritas a seguir correspondem ao registro de execução da equipe.
+
+\subsubsection{Atividades realizadas}
+Foi configurado o repositório Git no GitHub, incluindo o arquivo \path{.gitignore}, para organizar o código e controlar quais arquivos serão acompanhados no versionamento. Também foi estruturado o quadro inicial do Jira, com as quatro sprints e os respectivos prazos. Essa organização serviu de referência para distribuir e acompanhar as próximas tarefas.
+
+Na preparação dos dados, foi desenvolvido o script Python \path{preparacao_dados.py} para baixar o Fashion-MNIST. O registro da sprint informa a separação de imagens para treinamento e validação e a exportação de um painel inicial de amostras da base no diretório \path{artefatos/}. As características dessa organização são apresentadas a seguir.
+
+Na dimensão educativa, foi redigido o objetivo do material introdutório com linguagem acessível ao ensino médio.
+
+\subsubsection{Organização inicial dos dados}
+\label{sec:dados}
+O Fashion-MNIST possui 60.000 imagens no conjunto oficial de treinamento e 10.000 no conjunto oficial de teste, distribuídas em dez categorias~\cite{fashionmnist}. Nesta sprint, o conjunto de treinamento foi subdividido em 50.000 imagens para treinamento e 10.000 para validação, com divisão estratificada e semente 42. A estratificação busca manter a proporção das categorias nos dois subconjuntos; a semente permite repetir a mesma divisão.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}YrY@{}}
+\toprule
+\textbf{Conjunto} & \textbf{Quantidade} & \textbf{Origem e destinação} \\
+\midrule
+Treinamento & 50.000 & Parte do treinamento oficial, destinada ao aprendizado da GAN. \\
+Validação & 10.000 & Parte reservada do treinamento oficial para verificações posteriores. \\
+Teste oficial & 10.000 & Conjunto original separado, mantido fora do treinamento. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Essa subdivisão é um detalhamento da preparação dos dados que não estava especificado no plano. Ela mantém a separação do teste oficial. Ao final da Sprint 1, essa divisão ainda não constituía um resultado de treinamento ou de avaliação da GAN. Sua integração ao treinamento é relatada na Sprint 2. O painel exportado contém exemplos da base, e não imagens produzidas pela GAN.
+
+\subsubsection{Comparação entre o planejado e o realizado}
+\label{sec:comparacao}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}Y@{}}
+\toprule
+\textbf{Previsão da Sprint 1} & \textbf{Registro no encerramento} \\
+\midrule
+Organizar o repositório e preparar o ambiente & Repositório configurado, com \path{.gitignore}, e preparação dos dados realizada em Python nos computadores da equipe. \\
+Organizar o Jira e registrar os prazos & Quadro inicial configurado com quatro sprints e prazos. O registro disponível não detalha os cartões e seus critérios de conclusão. \\
+Definir tarefas e responsáveis & Divisão principal entre os integrantes registrada. O detalhamento dos cartões deverá ser vinculado como evidência. \\
+Baixar a base e visualizar exemplos & Script de preparação desenvolvido, divisão dos dados realizada e painel de amostras exportado. \\
+Descrever a proposta educativa & Objetivo educativo e leitores pretendidos definidos. \\
+Registrar atividades, dúvidas e aprendizados & Atividades e contribuições registradas, com 3 horas do Allan e 2 horas do Guilherme. O registro técnico e o painel foram identificados. Faltam as reflexões individuais. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsubsection{Recursos utilizados e divisão das tarefas}
+Foram utilizados os computadores pessoais dos integrantes. As ferramentas informadas nesta sprint foram Python 3.10 ou superior, PyTorch, Torchvision, Scikit-learn, Git/GitHub, Jira e Overleaf. Não há uso de infraestrutura de treinamento em nuvem registrado nesta etapa.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}Y@{}}
+\toprule
+\textbf{Integrante} & \textbf{Contribuição na Sprint 1} \\
+\midrule
+Allan Vitor Piran Lemes & Organização do repositório, desenvolvimento da preparação dos dados e caracterização dos leitores da apostila. \\
+Guilherme Rodrigues dos Santos & Estruturação do quadro inicial do Jira e planejamento das tarefas das sprints. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A distribuição das atividades está de acordo com a divisão principal prevista para a primeira sprint no planejamento entregue. A organização adotada permite que cada integrante conduza suas tarefas e acompanhe o trabalho do colega. As horas informadas foram consolidadas na Seção~\ref{sec:estimativas}.
+
+\subsubsection{Aprendizados, dificuldades e pendências}
+As atividades desta etapa envolveram três temas de aprendizagem: a organização do código em um repositório, a divisão do trabalho em tarefas e prazos e a preparação de uma base de imagens para uso posterior. A separação dos conjuntos também introduziu a distinção entre dados destinados ao treinamento e dados reservados para verificação. No contexto educativo, foi necessário definir uma linguagem acessível para os materiais.
+
+O registro da equipe descreve essas atividades em conjunto. As reflexões individuais sobre dúvidas e dificuldades continuam em aberto.
+
+\subsubsection{Evidências da Sprint 1}
+No repositório de origem (\url{https://github.com/GuilhermeRds1921/gan-fashion-mnist}), \path{preparacao_dados.py} preparou a base. O arquivo \path{artefatos/registro_sprint1.txt} registra a conferência de 5.000 exemplos por classe no treino e 1.000 na validação. O primeiro lote tinha dimensões $128\times1\times28\times28$, com pixels entre $-1$ e $1$. A Figura~\ref{fig:reais} reproduz o painel exportado nessa etapa. O registro do quadro Jira ainda carece de uma exportação datada.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.86\linewidth,height=.50\textheight,keepaspectratio]{amostras_classes_reais.png}
+\caption{Exemplos reais do Fashion-MNIST reunidos durante a preparação da base na Sprint 1.}
+\label{fig:reais}
+\end{figure}
+
+\subsubsection{Passagem para a Sprint 2}
+Com a divisão preparada, a equipe passou a estudar uma implementação introdutória de GAN e verificou quais dados o primeiro treinamento realmente carregava.
+
+\subsection{Segunda Sprint: Primeira GAN e Alinhamento Educativo}
+\label{sec:sprint2}
+\textbf{Período:} 09/10 a 30/10/2026. \textbf{Peso da entrega:} 5\%.
+
+O objetivo desta etapa foi estudar e adaptar uma implementação de GAN, executar um primeiro treinamento e registrar exemplos visuais. O registro técnico da Sprint 2~\cite{registroS2} documenta o desenvolvimento e as verificações descritos a seguir. A entrega técnica inicial foi alcançada.
+
+\subsubsection{Implementação inicial e funcionamento da GAN}
+O ponto de partida foi o commit \texttt{0523e6c}, de autoria do Allan, que contém a arquitetura, o código de treinamento e grades visuais identificadas como épocas 0, 1, 5 e 15. Essas imagens foram preservadas com o padrão de nomes \path{artefatos/sprint2_epoca_*.png}. O arquivo de progresso do treinamento e o log dessa execução não estavam disponíveis na cópia do repositório utilizada para a adaptação local. Por isso, não são atribuídos a essa execução valores de duração ou perdas.
+
+O gerador recebe números aleatórios e os transforma em imagens. O discriminador recebe imagens da base e imagens geradas, aprendendo a distinguir suas origens. As duas redes são atualizadas alternadamente: o sinal de erro obtido na avaliação das imagens orienta as atualizações do gerador. A implementação da Sprint 2 não recebe uma descrição textual nem permite escolher a categoria a ser gerada.
+
+Para acompanhar o processo, a equipe passou a registrar os resultados por época, isto é, a cada passagem pelo conjunto de treinamento. As imagens são processadas em lotes. As perdas orientam o ajuste das redes, mas não representam porcentagens de acerto ou medidas diretas de qualidade visual.
+
+\subsubsection{Adaptações e correção do uso dos dados}
+\label{sec:ajustesS2}
+O código inicial utilizava as 60.000 imagens do conjunto oficial de treinamento, sem aplicar a divisão de 50.000 para treinamento e 10.000 para validação preparada na Sprint 1. Na adaptação registrada no commit \texttt{451cde6}, essa diferença foi corrigida centralizando a divisão estratificada no arquivo \path{dados.py}, com semente 42. A conferência encontrou 5.000 imagens de cada categoria no treinamento e 1.000 na validação, sem sobreposição entre os subconjuntos.
+
+O teste oficial, composto por outras 10.000 imagens, permaneceu fora do treinamento nas duas versões. Na execução local adaptada, tanto a validação quanto o teste ficaram fora da atualização das redes. As imagens de validação continuam reservadas, sem métrica quantitativa implementada nesta etapa.
+
+A adaptação incondicional conservou a arquitetura de \path{modelos.py}. As principais adaptações foram:
+\begin{itemize}
+\item Configuração do número de épocas e do tamanho do lote pelo terminal.
+\item Salvamento, a cada época, das duas redes, dos otimizadores e dos estados aleatórios necessários à retomada.
+\item Exportação separada do gerador para produzir imagens sem repetir o treinamento.
+\item Registro de parâmetros, ambiente, duração, perdas médias e imagens por época.
+\item Visualização em modo de avaliação, com escala de cinza fixa entre 0 e 1, sem alterar as estatísticas de normalização da rede.
+\item Separação dos arquivos da implementação inicial e da nova execução local.
+\end{itemize}
+
+O uso do mesmo ruído de entrada ao longo das épocas permite observar mudanças nas saídas para uma mesma entrada. As imagens antigas, entretanto, foram produzidas com ajuste automático de contraste por imagem e com a rede em modo de treinamento. Assim, as grades antigas e novas não constituem uma comparação controlada, pois também diferem no conjunto de treinamento e no procedimento de visualização.
+
+\subsubsection{Execução local e verificações de funcionamento}
+Em 30/10/2026, foi executado o comando:
+\begin{quote}
+\small\verb|python3 treinar_gan.py --epocas 1 --nome sprint2_local|
+\end{quote}
+Foi concluída uma época completa sobre 50.000 imagens, em CPU, com lote de até 128 imagens e duas threads. Os valores medidos são apresentados na Seção~\ref{sec:resultadosS2}. O planejamento não estabelecia um número mínimo de épocas; essa execução atende ao objetivo de realizar um primeiro treinamento, sem encerrar a melhoria do modelo.
+
+Após o treinamento, o gerador salvo foi carregado em outro processo pelo comando \texttt{python3 gerar\_imagens.py}. Essa execução exportou uma nova grade em \path{artefatos/geracao_local/imagens_geradas.png}, demonstrando a possibilidade de usar o modelo salvo sem treinar novamente.
+
+Além da execução completa de uma época, foram realizados testes curtos com 256 imagens reais. O registro técnico informa:
+\begin{itemize}
+\item Execução da preparação dos dados e conferência da separação e do balanceamento dos conjuntos.
+\item Salvamento e retomada do treinamento. Na comparação entre duas épocas contínuas e uma época seguida de retomada, os pesos das duas redes e as perdas foram idênticos no ambiente CPU testado.
+\item Verificação de que a visualização não alterava pesos ou estatísticas da rede.
+\item Carregamento do gerador salvo e exportação de novas imagens em outro processo.
+\item Recusa de sobrescrita de uma execução existente, de retomada sem arquivo de progresso, de configurações incompatíveis e de números de épocas inválidos.
+\end{itemize}
+
+Esses testes verificam o funcionamento do código no ambiente utilizado. As execuções identificadas como \path{verificacao_*} não são evidências da qualidade visual de um treinamento completo, e a equivalência observada na retomada não foi generalizada para outros ambientes.
+
+\subsubsection{Recursos, organização da equipe e aprendizados}
+Foram utilizados Python, PyTorch, os módulos de preparação e treinamento do projeto, o repositório Git/GitHub e o Jira. A execução local registrada utilizou CPU com duas threads. O modelo do processador e a quantidade de memória não foram transcritos no resumo recebido; a configuração completa da execução está indicada no arquivo \path{configuracao.json}.
+
+O Allan contribuiu com a arquitetura, o treinamento inicial e as grades preservadas no commit \texttt{0523e6c}. O Guilherme informou a inclusão das tarefas no backlog do Jira e o encerramento da Sprint 2. As adaptações locais e os testes foram documentados no registro técnico, mas sua distribuição individual e as horas de cada integrante ainda precisam ser consolidadas. Essa participação complementa as responsabilidades previstas inicialmente, sem restringir o estudo e o desenvolvimento a um único integrante.
+
+Os principais conceitos trabalhados foram a interação entre gerador e discriminador, a diferença entre época e lote, a interpretação das perdas e a utilidade de salvar o modelo. Um ponto de atenção identificado foi que preparar uma divisão de dados não garante que o treinamento a utilize: foi necessário conectar essa divisão ao código de execução. Outro foi a influência da visualização na interpretação das imagens, o que motivou a padronização da escala e do modo de avaliação.
+
+Esses pontos descrevem o aprendizado associado às atividades da equipe. As reflexões individuais e as dificuldades de cada integrante ainda não foram registradas separadamente.
+
+\subsubsection{Comparação entre o planejado e o realizado}
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.29\textwidth}Y@{}}
+\toprule
+\textbf{Previsão da Sprint 2} & \textbf{Situação no encerramento} \\
+\midrule
+Estudar e adaptar uma GAN & Implementação inicial disponível; adaptação local manteve a arquitetura e corrigiu o uso dos dados. Conceitos básicos registrados. \\
+Executar o primeiro treinamento & Uma época completa sobre 50.000 imagens concluída localmente, com parâmetros, tempo e perdas registrados. \\
+Salvar e analisar imagens & Grades locais e nova geração com o modelo salvo registradas; análise visual descritiva disponível. Imagens originais preservadas separadamente. \\
+Organizar tarefas e documentar & Tarefas inseridas no backlog do Jira e registro técnico incorporado ao relatório. Horas, reflexões individuais e links ainda precisam ser consolidados. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+A Sprint 2 foi encerrada com a primeira implementação executável e resultados iniciais de geração. O encerramento do período não significa que todas as atividades previstas tenham sido atendidas: as pendências de documentação seguem para acompanhamento.
+
+\subsubsection{Evidências e encaminhamentos}
+O registro técnico indica os seguintes arquivos da execução local:
+\begin{itemize}
+\item \path{artefatos/sprint2_local/configuracao.json}: parâmetros e ambiente.
+\item \path{artefatos/sprint2_local/treinamento.log}: progresso e duração.
+\item \path{artefatos/sprint2_local/historico.csv}: épocas concluídas e perdas médias.
+\item \path{artefatos/sprint2_local/epoca_*.png}: imagens geradas com ruído fixo.
+\item \path{artefatos/sprint2_local/perdas.png}: gráfico das perdas de treinamento.
+\item \path{checkpoints/sprint2_local/ultimo.pt}: estado para retomada, mantido fora do Git.
+\item \path{checkpoints/sprint2_local/gerador.pt}: gerador exportado, mantido fora do Git.
+\end{itemize}
+
+Esses caminhos identificam a execução incondicional no repositório de origem. A Seção~\ref{sec:resultadosS2} reúne os valores de duração e perdas medidos nessa execução.
+
+Para a Sprint 3, os encaminhamentos foram continuar o treinamento, organizar a evolução visual, iniciar a interface e o roteiro educativo e preparar a apostila. A retomada da execução local até 15 épocas foi preparada pelo comando:
+\begin{quote}
+\small\verb|python3 treinar_gan.py --epocas 15 --nome sprint2_local --retomar|
+\end{quote}
+Nesse caso, o total pretendido é de 15 épocas, com mais 14 a executar após a época já concluída. Esse prolongamento não foi realizado no registro de encerramento da Sprint 2. Na etapa seguinte, a equipe adotou uma arquitetura condicional para permitir a escolha de categoria.
+
+\subsection{Terceira Sprint: Laboratório Condicional e Materiais Educativos}
+\textbf{Período planejado:} 30/10 a 13/11/2026. \textbf{Peso da entrega:} 7\%.
+
+\subsubsection{Atividades realizadas}
+O registro fornecido pela equipe informa seis itens concluídos no Jira, com prazo planejado de 13/11/2026. Em 15/11, a cópia local continha o modelo incondicional de uma época. A implementação da aplicação e dos materiais foi ampliada entre 15 e 17/11, incluindo o laboratório condicional, os notebooks e os experimentos. A situação dos cartões é apresentada conforme o registro fornecido; não houve nova consulta ao quadro para confirmar datas e critérios de conclusão.
+
+\subsubsection{Responsáveis previstos e evidências disponíveis}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}lYY@{}}
+\toprule
+\textbf{Item} & \textbf{Responsável informado} & \textbf{Evidência atual} \\
+\midrule
+SCRUM-11 & Guilherme & Seis configurações condicionais com checkpoints; três atingiram 100 épocas na conferência. \\
+SCRUM-12 & Allan & Comparação temporal por classe, com entradas fixas e painéis por época. \\
+SCRUM-13 & Guilherme & Laboratório React/TypeScript e Flask com geração condicional e exportação PNG. \\
+SCRUM-14 & Allan & Apostila, leitor navegável e notebooks executados; revisão autoral final a registrar. \\
+SCRUM-26 & Guilherme & Fluxogramas geral e de treinamento, exportados para os slides. \\
+SCRUM-15 & Allan & Roteiro autônomo, registros de experimentos e documentação acadêmica. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+As estimativas e lacunas de horas estão consolidadas na Seção~\ref{sec:estimativas}. A tabela identifica responsabilidades informadas no planejamento e as evidências existentes nesta atualização. A descrição das contribuições efetivas de cada integrante deverá ser validada pelos próprios autores antes da entrega final.
+
+\subsubsection{Recursos utilizados e organização da implementação}
+
+Após a primeira interface Streamlit, foi implementado o laboratório condicional na pasta independente \path{interface_cgan/}. O frontend utiliza React, TypeScript e Tailwind; o backend utiliza Flask e PyTorch. Dados, notebooks, pesos e artefatos foram organizados localmente, eliminando a dependência de caminhos do repositório anterior.
+
+Foram utilizados computadores pessoais, Python, PyTorch, Torchvision, Scikit-learn, Jupyter, Git/GitHub, React, TypeScript, Tailwind, Flask e LaTeX. As execuções condicionais registradas utilizaram CPU e duas threads do PyTorch, sem uso de infraestrutura de treinamento em nuvem. Os artefatos foram armazenados localmente e uma seleção foi incorporada ao repositório público na Sprint 4.
+
+\subsubsection{Organização do código e dos notebooks}
+\begin{itemize}
+\item \path{notebooks/01_dados_e_rotulos.ipynb}: preparação, divisão estratificada e exemplos reais com categorias.
+\item \path{notebooks/02_treinar_gan_condicional.ipynb}: definição das redes, treinamento alternado, retomada e exportação por época.
+\item \path{notebooks/03_evolucao_e_geracao_condicional.ipynb}: comparação temporal e geração condicionada por classe.
+\item \path{backend/}: arquitetura compatível com os notebooks, inferência, leitura de registros e conversão dos documentos.
+\item \path{frontend/src/}: páginas de exploração, controles, gráficos e apresentação dos resultados.
+\end{itemize}
+O ambiente virtual foi registrado como kernel \texttt{interface-cgan} no Jupyter. Os três notebooks foram executados sem erros para a apresentação. O notebook 02 está configurado para retomar \path{noturna_lote64} com um total de 100 épocas, já concluídas; nessa configuração, carrega o histórico sem realizar novos passos de treinamento. O notebook 03 usa a mesma execução. Foram preservadas cópias anteriores dos notebooks e exportadas versões HTML em \path{artefatos/apresentacao/}.
+
+\subsubsection{Comparação entre o planejado e o realizado}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{@{}YY@{}}
+\toprule
+\textbf{Previsão da Sprint 3} & \textbf{Situação documentada} \\
+\midrule
+Continuar o treinamento e disponibilizar modelos & Seis configurações com pesos salvos; três chegaram a 100 épocas na conferência registrada. \\
+Comparar momentos do aprendizado & Painéis por classe e época com entradas fixas, disponíveis no notebook 03 e na interface. \\
+Construir interface de geração e exploração & Laboratório local com geração condicional, controles, download PNG e consulta dos registros. \\
+Produzir explicações e material educativo & Apostila, leitor navegável, roteiro autônomo e notebooks executados; revisão final ainda pendente. \\
+Representar o processo em fluxograma & Diagramas geral e de treinamento, exportados para apresentação. \\
+Documentar execução, esforço e aprendizados & Evidências técnicas e experimentos registrados; horas efetivas e reflexões individuais ainda precisam ser fornecidas. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+O escopo técnico foi ampliado com o condicionamento por classe e o laboratório de exploração. As evidências demonstram funcionamento atual, mas não permitem afirmar cumprimento integral do prazo de 13/11 nem calcular o desvio de esforço da sprint.
+
+\subsubsection{Aprendizados, dificuldades e pendências}
+O desenvolvimento evidenciou a diferença entre um teste curto de execução e um treinamento capaz de produzir formas reconhecíveis. A organização em notebooks tornou explícita a passagem de dados e rótulos pelas redes. A migração da interface exigiu corrigir caminhos e reunir modelos, dados e documentação em uma pasta independente. O salvamento por época permitiu continuar experimentos prolongados sem reiniciar o aprendizado.
+
+Esses são aprendizados técnicos observáveis nas alterações e nos resultados. Os relatos individuais de Allan e Guilherme sobre conceitos compreendidos, dificuldades e soluções ainda devem ser incorporados pelos autores. Ao fim da Sprint 3, ficaram para a etapa seguinte a revisão dos materiais e a conferência dos experimentos. As horas e reflexões individuais continuam sem registro consolidado.
+
+\subsubsection{Evidências da Sprint 3}
+\begin{itemize}
+\item Repositório de origem e histórico do projeto: \url{https://github.com/GuilhermeRds1921/gan-fashion-mnist}. O laboratório passou a ter repositório próprio na Sprint 4~\cite{lab}.
+\item Código executável: três notebooks em \path{notebooks/}, backend em \path{backend/} e frontend em \path{frontend/}.
+\item Treinamentos: configurações, históricos e painéis em \path{artefatos/cgan/}; pesos e estados de retomada em \path{checkpoints/cgan/}.
+\item Materiais: apostila LaTeX, relatórios por sprint, fluxogramas e versões HTML dos notebooks.
+\item Verificação: testes Python e de navegador, além das execuções dos notebooks descritas na seção de resultados.
+\item Jira: permanece necessária uma captura ou exportação datada do quadro, com responsáveis, prazos e critérios de conclusão, para complementar o registro fornecido pela equipe.
+\end{itemize}
+
+\subsubsection{Passagem para a Sprint 4}
+Na Sprint 3, o laboratório já permitia comparar imagens e gerar outras por classe. Para completar a entrega, a equipe conferiu quais modelos acompanhavam o repositório público, revisou os exemplos da apostila e testou o percurso usando os arquivos distribuídos.
+
+\subsection{Quarta sprint: ajustes finais da interface e da apostila}
+\textbf{Período planejado:} 13/11 a 04/12/2026. \textbf{Peso da entrega:} 10\%.
+
+\subsubsection{Atividades, recursos e divisão do trabalho}
+As atividades se concentraram em duas frentes: revisar o percurso de leitura e testar o funcionamento da aplicação. Foram utilizados o leitor React, a API Flask, o gerador em PyTorch, testes Python e testes de navegador em Chromium. O código da demonstração foi disponibilizado no repositório público do laboratório~\cite{lab}. O registro técnico permite identificar os arquivos e os resultados obtidos. A distribuição efetiva das horas por atividade aguarda a consolidação pelos integrantes.
+
+\subsubsection{Comparação entre o planejado e o realizado}
+\begin{tabularx}{\linewidth}{@{}p{.30\linewidth}Y@{}}
+\toprule
+\textbf{Entrega prevista} & \textbf{Realização observada} \\
+\midrule
+Concluir a interface & A abertura seleciona a execução de apresentação, quando disponível. Ao trocar de execução ou atualizar os artefatos, o gerador seleciona a última época com pesos disponíveis. O controle temporal continua permitindo examinar épocas anteriores. \\
+Integrar o roteiro educativo & A apostila abre com índice e busca. Seus exemplos agora apontam para painéis distribuídos com a demonstração, com legendas que identificam as épocas 0, 50 e 100. \\
+Testar geração e download & O navegador gerou a categoria Bota, na época 100 e com semente 123. O arquivo baixado foi conferido pelo nome e pela assinatura binária PNG. \\
+Registrar ajustes e evidências & A Seção~\ref{sec:testes} identifica o ambiente, os testes aprovados, a verificação complementar e os limites da avaliação. \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection{Dificuldade encontrada e solução}
+Uma época pode aparecer no histórico antes de haver pesos disponíveis para gerar imagens. Além disso, no repositório público foram incluídos geradores de épocas selecionadas, embora a sequência de amostras visuais cubra todo o treino. A interface passou a consultar a lista de checkpoints ao escolher a época de geração. O teste de atualização reproduz uma execução com histórico até a época 100 e geradores disponíveis até a 99; após disponibilizar o gerador 100, verifica a época enviada à API e a exibição da nova imagem.
+
+Outra divergência estava na apostila: as figuras apontavam para testes curtos presentes no acervo local. Ao copiar apenas o repositório público, faltavam aqueles painéis. A revisão passou a utilizar a execução distribuída, \path{noturna_lote64}, tanto nas legendas como na atividade prática.
+
+\section{Resultados Obtidos e Verificação dos Materiais}
+\label{sec:resultados}
+\subsection{Resultados da Sprint 1}
+Os resultados registrados na Sprint 1 são o repositório organizado, o quadro inicial do Jira, o script de preparação do Fashion-MNIST, a divisão dos dados e o painel de exemplos da base. Também foram descritos o objetivo educativo e os leitores pretendidos. As horas informadas somam 5 horas de trabalho ativo. O balanceamento e o painel de exemplos reais estão documentados na Seção~\ref{sec:dados} e na Figura~\ref{fig:reais}.
+
+\subsection{Resultados do Treinamento Local da Sprint 2}
+\label{sec:resultadosS2}
+A execução local de 30/10/2026 produziu o primeiro registro completo de treinamento disponível para esta atualização, reunindo configuração, perdas e duração no relato técnico~\cite{registroS2}.
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.47\textwidth}Y@{}}
+\toprule
+\textbf{Item} & \textbf{Resultado informado} \\
+\midrule
+Identificação da execução & \path{sprint2_local} \\
+Imagens utilizadas no treinamento & 50.000 \\
+Épocas completas & 1 \\
+Tamanho máximo do lote & 128 imagens \\
+Processamento & CPU, com duas threads \\
+Tempo do laço de treinamento & 296,8 segundos (4 min 56,8 s) \\
+Perda média do discriminador & 0,7726 \\
+Perda média do gerador & 1,5397 \\
+Uso do modelo salvo & Gerador carregado em outro processo e nova grade exportada \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+O tempo medido não inclui o download dos dados nem a exportação dos artefatos. As perdas são registros do treinamento e não representam acurácia, porcentagem de imagens corretas ou uma comparação direta de desempenho entre as duas redes.
+
+\subsubsection{Evolução visual da GAN incondicional}
+Segundo a análise descrita no registro técnico, as saídas da época 0 eram texturas acinzentadas, sem formas reconhecíveis. Após uma época, apareceram contornos que lembram roupas e calçados, mas ainda com borramento, padrões quadriculados e imagens difíceis de interpretar. O resultado indica uma mudança inicial das saídas, ainda com limitações de nitidez.
+
+As grades do trabalho inicial do Allan, identificadas como épocas 0, 1, 5 e 15, são evidências de outra execução. Não devem ser associadas ao tempo ou às perdas da execução local. Também não se deve apresentar a imagem antiga de 15 épocas como evolução posterior à época local, pois os procedimentos de treinamento e visualização diferem.
+
+A partir dos 296,8 segundos medidos na primeira época, uma extrapolação simples para mais 14 épocas resulta em aproximadamente 69 minutos adicionais de processamento. Essa estimativa está sujeita à carga e à temperatura da máquina e não representa uma medição de treinamento já realizado. A retomada foi verificada apenas nos testes curtos descritos anteriormente.
+
+\subsubsection{Passagem da geração básica à proposta educativa}
+Ao fim da Sprint 2, era possível carregar o gerador em outro processo e exportar imagens. Para transformar essa experiência em uma atividade em que o leitor pudesse escolher uma peça, foi necessário introduzir a classe como entrada da rede. Os experimentos a seguir documentam essa mudança.
+
+\subsection{Experimentos condicionais da Sprint 3}
+\subsubsection{Configurações e estado observado}
+Os primeiros testes condicionais usaram apenas 200 imagens e duas ou três épocas. Serviram para verificar o funcionamento e produziram saídas próximas ao cinza médio. Posteriormente, foram executados treinamentos com 50.000 imagens, mantendo a arquitetura \texttt{cgan\_conv\_v1}. As variantes alteram lote, taxa de aprendizado ou semente. A variante 123 altera também a composição dos subconjuntos de treino e validação, pois utiliza a mesma semente na divisão dos dados; por isso, não isola apenas o efeito da inicialização das redes.
+
+A fila automatizada em \path{treinamentos_noturnos.py} utiliza uma cópia do código do notebook 02. A primeira etapa encerrou às 13h de 16/11/2026, com 82 épocas na configuração base e 60 nas demais. Foi autorizada a retomada até 100 épocas por configuração, preservando o estado dos otimizadores e o histórico. A Tabela~\ref{tab:experimentos} é um retrato dos arquivos conferidos em \textbf{17/11/2026, às 19h47, horário de São Paulo}; não representa a conclusão de toda a fila.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Experimentos condicionais: últimas épocas completas na conferência.}
+\label{tab:experimentos}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Execução} & \textbf{Lote} & \textbf{Taxa} & \textbf{Semente} & \textbf{Época} & \textbf{Perda G} & \textbf{Perda D} \\
+\midrule
+Base & 128 & 0,0002 & 42 & 100 & 1,0438 & 1,1775 \\
+Lote 64 & 64 & 0,0002 & 42 & 100 & 1,1972 & 1,1181 \\
+Lote 256 & 256 & 0,0002 & 42 & 60 & 0,8110 & 1,3234 \\
+Taxa 0,0001 & 128 & 0,0001 & 42 & 100 & 0,8640 & 1,2688 \\
+Taxa 0,0004 & 128 & 0,0004 & 42 & 63 & 1,0641 & 1,1972 \\
+Semente 123 & 128 & 0,0002 & 123 & 60 & 0,9326 & 1,2396 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Os nomes das pastas são \path{noturna_base}, \path{noturna_lote64}, \path{noturna_lote256}, \path{noturna_lr0001}, \path{noturna_lr0004} e \path{noturna_semente123}. As perdas são médias da última época completa de cada execução. Como os totais de épocas diferem, esses valores não constituem uma comparação controlada de qualidade final. Para comparações entre configurações, devem ser selecionadas épocas equivalentes.
+
+Na conferência de 17/11, a fila continuava ativa na execução de taxa 0,0004, iniciando a época 64. Os eventos da fila foram registrados em \path{docs/treinamentos_noturnos.md} e nos históricos CSV. Os tempos de processamento são registrados por época, mas não equivalem às horas de trabalho dos integrantes.
+
+\subsubsection{Atualização dos experimentos no encerramento}
+Na conferência dos históricos locais de 4 de dezembro, a execução com taxa 0,0004 havia avançado da época 63 para a 95. As demais mantiveram os totais da conferência anterior. A tabela apresenta a última linha de cada \path{historico.csv} e a soma dos segundos das épocas completas. Essas durações excluem os intervalos entre execuções da fila.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Configuração} & \textbf{Épocas} & \textbf{Perda G} & \textbf{Perda D} & \textbf{Tempo de treino}\\
+\midrule
+Base & 100 & 1,0438 & 1,1775 & 3 h 28 min \\
+Lote 64 & 100 & 1,1972 & 1,1181 & 3 h 20 min \\
+Lote 256 & 60 & 0,8110 & 1,3234 & 2 h 01 min \\
+Taxa 0,0001 & 100 & 0,8640 & 1,2688 & 3 h 34 min \\
+Taxa 0,0004 & 95 & 1,1549 & 1,1562 & 3 h 30 min \\
+Semente 123 & 60 & 0,9326 & 1,2396 & 1 h 59 min \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Três configurações atingiram 100 épocas. O laboratório público inclui a execução de lote 64. Os outros cinco históricos pertencem ao acervo local de desenvolvimento.
+
+\subsubsection{Salvamento e evolução do aprendizado}
+Cada execução possui diretórios próprios em \path{checkpoints/cgan/} e \path{artefatos/cgan/}. São armazenados \path{ultimo.pt} para retomada, \path{gerador_NNN.pt} para inferência por época, \path{amostras_NNN.pt} para comparação, painéis PNG, configuração JSON e histórico CSV com perdas e duração. Interromper uma época preserva as anteriores; a época incompleta é refeita na retomada.
+
+Os painéis completos apresentam dez linhas, uma por categoria, e três colunas de ruídos fixos. A comparação temporal do notebook 03 utiliza a primeira amostra de cada classe nos momentos inicial, intermediário e final. Isso mantém as entradas constantes ao observar as mudanças produzidas pelo treinamento.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth,height=0.72\textheight,keepaspectratio]{sprint3_evolucao_lote64.png}
+\caption{Execução noturna\_lote64: comparação das épocas 0, 50 e 100, com a mesma classe e o mesmo ruído em cada linha.}
+\label{fig:evolucao}
+\end{figure}
+
+\subsubsection{Seleção visual para a apresentação}
+A execução \path{noturna_lote64}, época 100, foi selecionada após inspeção dos painéis intermediários e finais disponíveis. Foram observados contornos reconhecíveis em categorias como calças, bolsas e botas, embora permaneçam ambiguidades entre peças de vestuário semelhantes, borramento e padrões repetitivos. A escolha é qualitativa e restrita aos exemplos inspecionados; não comprova superioridade estatística nem corresponde a uma seleção automática pela menor perda. Não foram implementadas métricas específicas de fidelidade, diversidade ou memorização.
+
+\subsection{Laboratório interativo e verificações}
+A aplicação reúne leitor da apostila com índice e busca, explorador dos dados reais, explicação da arquitetura, configurações de treinamento, perdas, duração, evolução temporal, geração condicional, comparação entre classes, checkpoints e galeria. A geração recebe execução, época, classe, semente e quantidade; o backend carrega somente o gerador em modo de avaliação e permite exportar uma grade PNG.
+
+Na comparação entre classes, o ruído é mantido para isolar a condição. Na evolução, são usadas as amostras fixas exportadas; se faltar alguma, a API reconstitui a sequência com os geradores e uma semente fixa, indicando a origem. A interface não inicia treinamentos.
+
+Na Sprint 3 foram aprovados 13 testes Python e quatro testes de navegador. As verificações abrangeram geração reproduzível, influência da classe, compatibilidade entre backend e notebooks, leitura de documentos e figuras, tratamento de arquivos ausentes, evolução, métricas, comparação de classes e navegação em tablet. O frontend foi compilado e os três notebooks também foram executados em uma cópia temporária, incluindo um treino curto e o consumo de seus resultados pela API. Na preparação para a apresentação, os notebooks foram novamente executados com o modelo selecionado e suas saídas foram salvas. Esses testes verificam funcionamento, não qualidade do aprendizado ou eficácia pedagógica.
+
+\subsection{Materiais educativos e uso}
+A apostila \path{docs/apostila_educativa.tex} apresenta conceitos, imagens identificadas, orientações e questões comentadas. O roteiro \path{docs/roteiro_sprint3.md} orienta leitura autônoma e pode apoiar a apresentação acadêmica. Foram produzidos dois fluxogramas atuais: visão geral do projeto e ciclo de treinamento condicional. Estão em \path{docs/figuras/}, nos formatos PNG, SVG e PDF, em proporção 16:9. A explicação e as versões Mermaid editáveis estão em \path{docs/fluxograma_apresentacao.md}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fluxograma_projeto.pdf}
+\caption{Fluxo geral: preparação, treinamento, salvamento da evolução, exploração e produção de materiais.}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{fluxograma_treinamento.pdf}
+\caption{Atualização alternada de D e G, salvamento por época e continuidade do treinamento.}
+\end{figure}
+
+Na raiz da pasta \path{interface_cgan/}, com o ambiente virtual ativado:
+\begin{verbatim}
+python -m pip install -r requirements.txt
+npm --prefix frontend ci
+npm --prefix frontend run build
+python api.py
+\end{verbatim}
+
+O endereço local é \url{http://127.0.0.1:5001}. Na distribuição pública, a execução \path{noturna_lote64} já acompanha o código. Para explorar os dados reais, execute \verb|python preparacao_dados.py| uma vez. Para abrir os notebooks, instale \path{requirements-notebooks.txt} e execute \verb|python -m jupyter lab notebooks|. O botão Atualizar artefatos carrega novas épocas salvas. As versões HTML exportadas para a apresentação permitem consultar as saídas das células sem repetir o treino.
+
+\subsection{Testes de encerramento em 04/12/2026}
+\label{sec:testes}
+O frontend foi compilado com TypeScript e Vite. A API foi iniciada localmente e a suíte de navegador executou sobre o frontend compilado, com os dados e os pesos do laboratório instalados.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}p{.20\linewidth}Yp{.19\linewidth}@{}}
+\toprule
+\textbf{Verificação} & \textbf{O que foi exercitado} & \textbf{Resultado} \\
+\midrule
+Testes Python & Condicionamento e gradientes; compatibilidade das redes dos notebooks e do backend; geração por semente; validação de entrada; checkpoints incompatíveis; histórico, documentos, busca e figuras. & 13 de 13 aprovados. \\
+Testes de navegador & Evolução por classe; repetição da geração; comparação das dez classes; índice, busca e link interno da apostila; dados, métricas, painéis e navegação em tablet; atualização do gerador e biblioteca sem execuções. & 5 de 5 aprovados. \\
+Percurso da apostila ao PNG & Abrir a apostila, decodificar suas quatro figuras, abrir o gerador, selecionar Bota e baixar a grade da época 100 com semente 123. & Quatro figuras carregadas; PNG válido de 15.007 bytes. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+As suítes estão em \path{tests/} e \path{frontend/e2e/laboratorio.spec.ts}. O percurso com download foi uma verificação complementar. Para repetir as suítes na raiz do laboratório, com ambiente e dependências instalados, executar:
+\begin{verbatim}
+python -m unittest discover -s tests -v
+npm --prefix frontend run build
+python api.py
+\end{verbatim}
+Com a aplicação aberta na porta 5001, em outro terminal:
+\begin{verbatim}
+cd frontend
+npx playwright install chromium
+npx playwright test
+\end{verbatim}
+Também foi verificada anteriormente uma cópia limpa do repositório publicado na revisão \texttt{dda1b2d}: o frontend compilou e a API carregou o gerador da época 100. Essa verificação utilizou o ambiente Python já instalado; a instalação das dependências Python do zero continua fora do conjunto de testes executados.
+
+\subsection{Roteiro de demonstração com a apostila}
+\label{sec:roteiro}
+\begin{enumerate}[leftmargin=*]
+\item Abrir o laboratório em \url{http://127.0.0.1:5001}, entrar em Apostila e localizar a explicação sobre classe e ruído usando o índice ou a busca.
+\item Em Evolução, escolher \path{noturna_lote64} e uma categoria. Comparar as épocas 0, 50 e 100 mantendo os mesmos ruídos. A Figura~\ref{fig:evolucao} mostra o comparativo exportado pelo notebook 03.
+\item Em Gerador condicional, escolher a época 100, a categoria Bota e a semente 123. Gerar e baixar a grade. Nesse percurso, o nome do arquivo identifica modelo, época, classe e semente.
+\item Em Comparação de classes, manter a semente e observar como a saída muda ao variar o rótulo. Registrar uma categoria reconhecível e outra que ainda possa ser confundida.
+\end{enumerate}
+
+\subsection{Materiais distribuídos na Sprint 4}
+A entrega reúne o código da aplicação, três notebooks, o fonte \path{docs/apostila_educativa.tex}, os painéis da evolução, o histórico e os modelos necessários para repetir a demonstração. O repositório público inclui geradores das épocas 0, 1, 2, 3, 50, 99 e 100 da execução selecionada. A versão HTML da apostila oferece navegação e busca; o fonte LaTeX preserva a versão destinada à composição do documento.
+
+\subsection{Limitações e fechamento acadêmico}
+As imagens geradas conservam a resolução de $28\times28$ pixels. Na inspeção visual, calças, bolsas e botas apresentaram contornos reconhecíveis, enquanto categorias semelhantes ainda se confundiram. A escolha do lote 64 e da época 100 foi feita a partir dos painéis. Não foram medidas fidelidade, diversidade ou memorização. Para comparar configurações, é preciso escolher a mesma época e considerar que o lote altera o número de atualizações e a semente também altera a divisão dos dados.
+
+Os testes cobrem o funcionamento da aplicação e a correspondência entre os exemplos da apostila e os pesos distribuídos. A aprendizagem proporcionada pelo material não foi medida. Para a consolidação acadêmica, faltam os apontamentos de esforço das Sprints 2 a 4, as reflexões individuais e a exportação datada do quadro de tarefas. A revisão técnica da apostila e do percurso de demonstração está registrada na Seção~\ref{sec:testes}.
+
+\section{Conclusão}
+Na Sprint 1, a equipe aprendeu a distinguir as imagens usadas para treinar a rede daquelas reservadas para verificação. Na Sprint 2, mostrou que o gerador podia ser salvo, carregado em outro processo e usado para produzir uma nova grade. A Sprint 3 acrescentou o rótulo da peça e manteve classe e ruído fixos na comparação ao longo das épocas. Isso tornou possível observar o que mudou nas saídas durante o aprendizado.
+
+Na Sprint 4, essa sequência passou a orientar o uso do laboratório. O leitor pode começar pelos exemplos reais, observar como surgem contornos entre as épocas 0, 50 e 100 e, por fim, gerar e baixar uma grade de botas com o modelo da época 100. A apostila reúne a explicação e o exercício, e os testes documentam que esse percurso funciona com os arquivos da demonstração.
+
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{Referências}
+\begin{thebibliography}{9}
+\bibitem{fashionmnist} XIAO, Han; RASUL, Kashif; VOLLGRAF, Roland. \textbf{Fashion-MNIST: a Novel Image Dataset for Benchmarking Machine Learning Algorithms}. 2017. \url{https://github.com/zalandoresearch/fashion-mnist}.
+\bibitem{pytorch} PYTORCH. \textbf{DCGAN Tutorial}. \url{https://docs.pytorch.org/tutorials/beginner/dcgan_faces_tutorial.html}.
+\bibitem{checkpoint} PYTORCH. \textbf{Saving and Loading Models}. \url{https://docs.pytorch.org/tutorials/beginner/saving_loading_models.html}.
+
+\bibitem{registroS2}
+EQUIPE DO PROJETO.
+\textbf{Sprint 2 --- implementação e primeiro treinamento da GAN}.
+Registro técnico de desenvolvimento, com resultado da execução de 30 out. 2026.
+
+\bibitem{registros} EQUIPE DO PROJETO. Registros técnicos internos das Sprints 2 e 3 e artefatos de execução. Arquivos locais de apoio; não substituem os relatórios oficiais.
+
+\bibitem{lab} EQUIPE DO PROJETO. \textit{Laboratório educativo de GAN condicional}. Código, notebooks, registros da demonstração e testes. \url{https://github.com/GuilhermeRds1921/interface_cgan}.
+\end{thebibliography}
+\end{document}
